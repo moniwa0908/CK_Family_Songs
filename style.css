@@ -699,3 +699,6 @@ body #app #mainView {
 .lyrics-timing-editor{padding:10px;border:1px solid #ddd;border-radius:10px;margin:8px 0}.lyrics-timing-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lyrics-timing-row label{flex:1;min-width:100px}.lyrics-timing-row input{width:100%;box-sizing:border-box}.lyrics-timing-editor.hidden,#lyricsTimingToggle.hidden{display:none!important}
 
 #switchAdminBtn{white-space:nowrap;font-size:12px;padding:9px 10px;touch-action:manipulation}
+
+/* 7.7.8 detail lyrics scrolling */
+#detailAutoLyricsLabel{display:flex;justify-content:flex-start;margin:10px 0;gap:6px} #detailAutoLyricsLabel.hidden{display:none!important} #detailAutoLyrics{width:18px;height:18px} #viewSongLyrics.detail-auto-scroll{max-height:36vh;min-height:120px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;}

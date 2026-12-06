@@ -898,6 +898,7 @@ function closeEmbeddedYoutube() {
   const frame = $('youtubePlayer');
   stopDetailTiming();
   if (frame) frame.removeAttribute('src');
+ if($('viewSongLyrics'))$('viewSongLyrics').scrollTop=0;
   if (wrap) wrap.classList.add('hidden');
 }
 
@@ -917,15 +918,32 @@ $('youtubeBtn').addEventListener('click', () => {
 });
 
 
-let detailTimer=null, detailTime=null, detailDuration=0, detailBusy=false, detailVideoConfirmed=false;
-function stopDetailTiming(){clearInterval(detailTimer);detailTimer=null;detailTime=null;detailDuration=0;detailVideoConfirmed=false;}
+let detailTimer=null, detailTime=null, detailDuration=0, detailBusy=false, detailVideoConfirmed=false, detailPlayerState=-1;
+function stopDetailTiming(){clearInterval(detailTimer);detailTimer=null;detailTime=null;detailDuration=0;detailVideoConfirmed=false;detailPlayerState=-1;}
 function refreshDetailTiming(){
  const ready=detailVideoConfirmed&&Number.isFinite(detailTime)&&detailDuration>0;
  $('detailTimingClock').textContent=ready?`${timingClock(detailTime)} / ${timingClock(detailDuration)}`:'動画を再生してください（再生時間を取得中）';
  for(const id of ['detailMarkStart','detailMarkEnd','detailSave'])$(id).disabled=!ready||detailBusy||role!=='admin';
  $('detailReset').disabled=detailBusy||role!=='admin';
 }
+function updateDetailLyricsScroll(){
+ const el=$('viewSongLyrics');
+ if(!$('detailAutoLyrics').checked||!detailVideoConfirmed||detailPlayerState!==1||!Number.isFinite(detailTime)||detailDuration<=0)return;
+ const t=currentSong?.lyricsTiming;
+ const valid=t?.videoId===getYoutubeVideoId(currentSong?.link)&&Number.isFinite(t.start)&&Number.isFinite(t.end)&&t.start>=0&&t.end>t.start&&t.start<detailDuration;
+ const start=valid?t.start:0,end=valid?Math.min(t.end,detailDuration):detailDuration;
+ const ratio=Math.max(0,Math.min(1,(detailTime-start)/Math.max(.1,end-start)));
+ el.scrollTop=Math.max(0,el.scrollHeight-el.clientHeight)*ratio;
+}
+$('detailAutoLyrics').addEventListener('change',()=>{
+ $('viewSongLyrics').classList.toggle('detail-auto-scroll',$('detailAutoLyrics').checked);
+ updateDetailLyricsScroll();
+});
 function initDetailTiming(){
+ $('detailAutoLyrics').checked=false;
+ $('viewSongLyrics').classList.remove('detail-auto-scroll');
+ $('viewSongLyrics').scrollTop=0;
+ $('detailAutoLyricsLabel').classList.toggle('hidden',!getYoutubeVideoId(currentSong?.link));
  const id=getYoutubeVideoId(currentSong?.link), t=currentSong?.lyricsTiming;
  $('detailTimingToggle').classList.toggle('hidden',role!=='admin'||!id);
  $('detailTimingEditor').classList.add('hidden');
@@ -938,7 +956,7 @@ function startDetailTiming(){
  const poll=()=>{const frame=$('youtubePlayer');if(!$('songViewDialog').open||!frame?.contentWindow)return;
  const origin='https://www.youtube-nocookie.com';
  frame.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ck-detail-player'}),origin);
- for(const func of ['getVideoData','getCurrentTime','getDuration'])frame.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),origin);
+ for(const func of ['getVideoData','getCurrentTime','getDuration','getPlayerState'])frame.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),origin);
  };detailTimer=setInterval(poll,250);poll();
 }
 window.addEventListener('message',event=>{
@@ -950,7 +968,9 @@ window.addEventListener('message',event=>{
  if(!detailVideoConfirmed)return;
  if(Number.isFinite(info.currentTime))detailTime=info.currentTime;
  if(Number.isFinite(info.duration)&&info.duration>0)detailDuration=info.duration;
+ if(Number.isFinite(info.playerState))detailPlayerState=info.playerState;
  refreshDetailTiming();
+ updateDetailLyricsScroll();
 });
 $('detailTimingToggle').addEventListener('click',()=>{if(role==='admin')$('detailTimingEditor').classList.toggle('hidden');});
 for(const [btn,input] of [['detailMarkStart','detailStart'],['detailMarkEnd','detailEnd']])$(btn).addEventListener('click',()=>{if(role==='admin'&&detailVideoConfirmed&&Number.isFinite(detailTime))$(input).value=Math.round(detailTime*10)/10;});
