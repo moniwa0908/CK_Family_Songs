@@ -695,3 +695,5 @@ body #app #mainView {
 
 /* 7.7.4 lyrics timed scrolling */
 .random-lyrics-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.auto-lyrics-toggle{margin-left:auto;font-size:.78rem;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.auto-lyrics-toggle input{width:17px;height:17px}.random-lyrics{max-height:42vh;min-height:220px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto}.tour-registered-panel{flex-basis:100%;width:100%;padding:12px;border:1px solid #e6dbe7;border-radius:12px;background:#fffafd}.tour-registered-list{max-height:280px;overflow-y:auto;margin-top:8px}.tour-registered-item{padding:9px 5px;border-bottom:1px solid #f0e8ef;font-size:.92rem}
+
+.lyrics-timing-editor{padding:10px;border:1px solid #ddd;border-radius:10px;margin:8px 0}.lyrics-timing-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.lyrics-timing-row label{flex:1;min-width:100px}.lyrics-timing-row input{width:100%;box-sizing:border-box}.lyrics-timing-editor.hidden,#lyricsTimingToggle.hidden{display:none!important}

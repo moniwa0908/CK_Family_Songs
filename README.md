@@ -1,1 +1,1 @@
-Ver.7.7.4: ランダム再生歌詞のYouTube再生時間連動スクロール。ON/OFF可。曲切替・次の曲で先頭へリセット。停止時も先頭へ。7.7.3のツアー登録曲一覧表示も収録。YouTube iframeが再生時刻・再生時間を返す環境で動作します。GitHubへ index.html, app.js, style.css, service-worker.js を上書き。
+Ver.7.7.5 歌詞タイミング設定。管理者がランダム再生中に開始・終了を記録し保存。既存songsのlyricsTimingに保存。動画IDが変われば旧設定を適用しない。未設定は従来方式。間奏は未対応。4ファイルを上書き。

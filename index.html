@@ -9,7 +9,7 @@
   <title>CK Family Songs</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="./style.css?v=774" />
+  <link rel="stylesheet" href="./style.css?v=775" />
 
   <style id="criticalFallbackStyle">
     html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f7fb;color:#111827}
@@ -136,7 +136,13 @@
               </div>
               <section id="randomLyricsWrap" class="random-lyrics-wrap">
                 <div class="random-lyrics-head"><strong>歌詞</strong><span id="randomLyricsTitle" class="muted"></span><label class="auto-lyrics-toggle"><input type="checkbox" id="randomAutoLyrics" checked> 自動スクロール</label></div>
-                <pre id="randomLyrics" class="lyrics random-lyrics"></pre>
+                <div id="lyricsTimingEditor" class="hidden lyrics-timing-editor">
+<div id="lyricsTimingClock">再生時間を取得中</div>
+<div class="lyrics-timing-row"><button id="markLyricsStart" type="button" class="ghost">ここから歌詞開始</button><button id="markLyricsEnd" type="button" class="ghost">ここで歌詞終了</button></div>
+<div class="lyrics-timing-row"><label>開始（秒）<input id="lyricsStartSeconds" type="number" min="0" step="0.1" inputmode="decimal"></label><label>終了（秒）<input id="lyricsEndSeconds" type="number" min="0" step="0.1" inputmode="decimal"></label></div>
+<div class="lyrics-timing-row"><button id="saveLyricsTiming" type="button" class="primary">設定を保存</button><button id="resetLyricsTiming" type="button" class="ghost">設定を解除</button></div><small id="lyricsTimingStatus"></small></div>
+<button id="lyricsTimingToggle" type="button" class="ghost hidden">歌詞タイミング設定</button>
+<pre id="randomLyrics" class="lyrics random-lyrics"></pre>
               </section>
             </div>
           </div></section>
@@ -287,6 +293,6 @@
     }
     loadOfficialNews();
   </script>
-  <script type="module" src="./app.js?v=774"></script>
+  <script type="module" src="./app.js?v=775"></script>
   <footer class="app-version">Ver.7.6.4 過去ライブ参加済み表示版</body>
 </html>

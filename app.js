@@ -593,7 +593,36 @@ $('randomModeSelect')?.addEventListener('change',async()=>{
 let randomPlaybackSeconds=0;
 let randomPlaybackDuration=0;
 let randomPlayerState=-1;
-let randomAutoScrollLastId='';
+let randomTimingSongId='';
+let randomTimingBusy=false;
+function timingSong(){return songs.find(song=>String(song.id)===String(randomCurrentSongId)&&getYoutubeVideoId(song.link)===randomLastVideoId);}
+function timingValues(song){const t=song?.lyricsTiming;return t?.videoId===randomLastVideoId && Number.isFinite(t.start) && Number.isFinite(t.end) && t.end>t.start ? t : null;}
+function timingClock(n){return `${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;}
+function refreshTimingEditor(){
+ const song=timingSong(), allowed=role==='admin'&&randomPlayActive&&!!song;
+ $('lyricsTimingToggle').classList.toggle('hidden',!allowed);
+ if(!allowed){$('lyricsTimingEditor').classList.add('hidden');randomTimingSongId='';return;}
+ if(randomTimingSongId!==String(song.id)){
+  randomTimingSongId=String(song.id);const t=timingValues(song);
+  $('lyricsStartSeconds').value=t?.start??0;$('lyricsEndSeconds').value=t?.end??'';
+  $('lyricsTimingStatus').textContent=t?'保存済み':'未設定';
+ }
+ const ready=randomPlaybackDuration>0;
+ $('lyricsTimingClock').textContent=ready?`${timingClock(randomPlaybackSeconds)} / ${timingClock(randomPlaybackDuration)}`:'再生時間を取得中';
+ for(const id of ['markLyricsStart','markLyricsEnd','saveLyricsTiming'])$(id).disabled=!ready||randomTimingBusy;
+ $('resetLyricsTiming').disabled=randomTimingBusy;
+}
+$('lyricsTimingToggle').addEventListener('click',()=>{refreshTimingEditor();if(role==='admin'&&timingSong())$('lyricsTimingEditor').classList.toggle('hidden');});
+for(const [button,input] of [['markLyricsStart','lyricsStartSeconds'],['markLyricsEnd','lyricsEndSeconds']])$(button).addEventListener('click',()=>{if(role==='admin'&&timingSong()&&randomPlaybackDuration>0)$(input).value=Math.round(randomPlaybackSeconds*10)/10;});
+async function saveTiming(clear=false){
+ const song=timingSong();if(role!=='admin'||!song||randomTimingBusy)return;
+ const start=Number($('lyricsStartSeconds').value),end=Number($('lyricsEndSeconds').value||randomPlaybackDuration);
+ if(!clear&&(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>randomPlaybackDuration+0.1||randomPlaybackDuration<=0)){$('lyricsTimingStatus').textContent='開始・終了時間を確認してください。';return;}
+ const value=clear?null:{videoId:randomLastVideoId,start,end};randomTimingBusy=true;refreshTimingEditor();
+ try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;if(timingSong()?.id===song.id){randomTimingSongId='';refreshTimingEditor();$('lyricsTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';updateRandomLyricsScroll();}}
+ catch(e){console.error(e);$('lyricsTimingStatus').textContent='保存に失敗しました。';}finally{randomTimingBusy=false;refreshTimingEditor();}
+}
+$('saveLyricsTiming').addEventListener('click',()=>saveTiming());$('resetLyricsTiming').addEventListener('click',()=>saveTiming(true));
 function resetRandomLyricsScroll(){
   randomPlaybackSeconds=0;randomPlaybackDuration=0;randomPlayerState=-1;
   const el=$('randomLyrics');if(el)el.scrollTop=0;
@@ -603,7 +632,9 @@ function updateRandomLyricsScroll(){
   const el=$('randomLyrics');
   if(!el||!Number.isFinite(randomPlaybackDuration)||randomPlaybackDuration<=0)return;
   const max=Math.max(0,el.scrollHeight-el.clientHeight);
-  const ratio=Math.max(0,Math.min(1,randomPlaybackSeconds/randomPlaybackDuration));
+  const t=timingValues(timingSong());
+  const start=t?.start??0,end=Math.min(t?.end??randomPlaybackDuration,randomPlaybackDuration);
+  const ratio=Math.max(0,Math.min(1,(randomPlaybackSeconds-start)/Math.max(0.1,end-start)));
   el.scrollTop=max*ratio;
 }
 function renderTourRegisteredList(){
@@ -697,6 +728,7 @@ function syncLyricsToVideoId(videoId){
   $('randomLyricsTitle').textContent=song.title;
   $('randomLyrics').textContent=song.lyrics || '歌詞はまだ登録されていません。';
   resetRandomLyricsScroll();
+  refreshTimingEditor();
 }
 
 function currentRandomFrame(){
@@ -775,6 +807,7 @@ window.addEventListener('message',event=>{
     if(typeof info.currentTime==='number')randomPlaybackSeconds=info.currentTime;
     if(typeof info.duration==='number'&&info.duration>0)randomPlaybackDuration=info.duration;
     if(typeof info.playerState==='number')randomPlayerState=info.playerState;
+    refreshTimingEditor();
     updateRandomLyricsScroll();
   }
 });
@@ -782,6 +815,7 @@ window.addEventListener('message',event=>{
 $('randomPlayToggleBtn')?.addEventListener('click',()=>{
   if(randomPlayActive){
     randomPlayActive=false;
+    refreshTimingEditor();
     resetRandomLyricsScroll();
     renderTourRegisteredList();
     stopRandomLyricsSync();
@@ -810,6 +844,7 @@ $('randomNextBtn')?.addEventListener('click',()=>{
   randomCurrentSongId='';
   randomLastVideoId='';
   resetRandomLyricsScroll();
+  refreshTimingEditor();
 
   try{
     frame.contentWindow.postMessage(JSON.stringify({
@@ -831,7 +866,7 @@ $('randomNextBtn')?.addEventListener('click',()=>{
   }catch(_){}
 });
 $('randomStopBtn')?.addEventListener('click',()=>{
-  randomPlayActive=false; resetRandomLyricsScroll(); renderTourRegisteredList(); stopRandomLyricsSync(); randomQueue=[]; randomCurrentSongId=''; randomLastVideoId='';
+  randomPlayActive=false; refreshTimingEditor(); resetRandomLyricsScroll(); renderTourRegisteredList(); stopRandomLyricsSync(); randomQueue=[]; randomCurrentSongId=''; randomLastVideoId='';
   const frame=$('randomYoutubePlayer'); if(frame) frame.src='about:blank';
   $('randomPlayerWrap').classList.add('hidden');
   $('randomPlayToggleBtn').textContent='▶ 連続再生';
