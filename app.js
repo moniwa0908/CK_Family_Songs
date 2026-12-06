@@ -208,6 +208,7 @@ function openAdminLogin() {
 }
 
 $('showAdminLoginBtn').addEventListener('click', openAdminLogin);
+$('switchAdminBtn').addEventListener('click', openAdminLogin);
 
 // 家族画面をすっきり保つため、アプリ名の長押しで管理者ログインを開きます。
 let adminPressTimer = null;
@@ -274,6 +275,7 @@ if (configured) {
         element.classList.toggle('hidden', role !== 'admin');
       });
       $('logoutBtn').classList.toggle('hidden', role !== 'admin');
+      $('switchAdminBtn').classList.toggle('hidden', role !== 'viewer');
       updateViewerTools();
       $('loginView').classList.add('hidden');
       $('mainView').classList.remove('hidden');
