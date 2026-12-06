@@ -498,6 +498,7 @@ function openSong(id) {
   closeEmbeddedYoutube();
   $('favoriteBtn').textContent = favorites.has(id) ? '♥ お気に入り済み' : '♡ お気に入り';
   $('songViewDialog').showModal();
+  initDetailTiming();
 }
 
 $('favoriteBtn').addEventListener('click', () => {
@@ -893,6 +894,7 @@ function getYoutubeVideoId(url) {
 function closeEmbeddedYoutube() {
   const wrap = $('youtubePlayerWrap');
   const frame = $('youtubePlayer');
+  stopDetailTiming();
   if (frame) frame.removeAttribute('src');
   if (wrap) wrap.classList.add('hidden');
 }
@@ -905,11 +907,61 @@ $('youtubeBtn').addEventListener('click', () => {
     window.open(currentSong.link, '_blank', 'noopener');
     return;
   }
-  $('youtubePlayer').src = `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0`;
+  $('youtubePlayer').src = `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   $('youtubePlayerWrap').classList.remove('hidden');
+  startDetailTiming();
   $('youtubeBtn').textContent = '▶ 動画を再読み込み';
   $('youtubePlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 });
+
+
+let detailTimer=null, detailTime=null, detailDuration=0, detailBusy=false, detailVideoConfirmed=false;
+function stopDetailTiming(){clearInterval(detailTimer);detailTimer=null;detailTime=null;detailDuration=0;detailVideoConfirmed=false;}
+function refreshDetailTiming(){
+ const ready=detailVideoConfirmed&&Number.isFinite(detailTime)&&detailDuration>0;
+ $('detailTimingClock').textContent=ready?`${timingClock(detailTime)} / ${timingClock(detailDuration)}`:'動画を再生してください（再生時間を取得中）';
+ for(const id of ['detailMarkStart','detailMarkEnd','detailSave'])$(id).disabled=!ready||detailBusy||role!=='admin';
+ $('detailReset').disabled=detailBusy||role!=='admin';
+}
+function initDetailTiming(){
+ const id=getYoutubeVideoId(currentSong?.link), t=currentSong?.lyricsTiming;
+ $('detailTimingToggle').classList.toggle('hidden',role!=='admin'||!id);
+ $('detailTimingEditor').classList.add('hidden');
+ const valid=t&&t.videoId===id&&Number.isFinite(t.start)&&Number.isFinite(t.end);
+ $('detailStart').value=valid?t.start:''; $('detailEnd').value=valid?t.end:'';
+ $('detailTimingStatus').textContent=valid?'保存済み':'未設定';refreshDetailTiming();
+}
+function startDetailTiming(){
+ stopDetailTiming();refreshDetailTiming();
+ const poll=()=>{const frame=$('youtubePlayer');if(!$('songViewDialog').open||!frame?.contentWindow)return;
+ const origin='https://www.youtube-nocookie.com';
+ frame.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ck-detail-player'}),origin);
+ for(const func of ['getVideoData','getCurrentTime','getDuration'])frame.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),origin);
+ };detailTimer=setInterval(poll,250);poll();
+}
+window.addEventListener('message',event=>{
+ if(!$('songViewDialog').open||!detailTimer||event.source!==$('youtubePlayer').contentWindow||event.origin!=='https://www.youtube-nocookie.com')return;
+ let data=event.data;try{if(typeof data==='string')data=JSON.parse(data);}catch{return;}
+ if(data?.event!=='infoDelivery'||!data.info)return;
+ const info=data.info;
+ if(info.videoData?.video_id)detailVideoConfirmed=info.videoData.video_id===getYoutubeVideoId(currentSong?.link);
+ if(!detailVideoConfirmed)return;
+ if(Number.isFinite(info.currentTime))detailTime=info.currentTime;
+ if(Number.isFinite(info.duration)&&info.duration>0)detailDuration=info.duration;
+ refreshDetailTiming();
+});
+$('detailTimingToggle').addEventListener('click',()=>{if(role==='admin')$('detailTimingEditor').classList.toggle('hidden');});
+for(const [btn,input] of [['detailMarkStart','detailStart'],['detailMarkEnd','detailEnd']])$(btn).addEventListener('click',()=>{if(role==='admin'&&detailVideoConfirmed&&Number.isFinite(detailTime))$(input).value=Math.round(detailTime*10)/10;});
+async function saveDetailTiming(clear=false){
+ const song=currentSong,videoId=getYoutubeVideoId(song?.link);if(role!=='admin'||!song||!videoId||detailBusy)return;
+ const start=$('detailStart').valueAsNumber,end=$('detailEnd').valueAsNumber;
+ if(!clear&&(!detailVideoConfirmed||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>detailDuration+0.1)){$('detailTimingStatus').textContent='開始・終了時間を確認してください。';return;}
+ const value=clear?null:{videoId,start,end};detailBusy=true;refreshDetailTiming();
+ try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;const stored=songs.find(x=>x.id===song.id);if(stored)stored.lyricsTiming=value;
+ if(currentSong?.id===song.id&&$('songViewDialog').open){if(clear){$('detailStart').value='';$('detailEnd').value='';}$('detailTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';}}
+ catch(e){console.error(e);$('detailTimingStatus').textContent='保存に失敗しました。';}finally{detailBusy=false;refreshDetailTiming();}
+}
+$('detailSave').addEventListener('click',()=>saveDetailTiming());$('detailReset').addEventListener('click',()=>saveDetailTiming(true));
 
 $('closeYoutubePlayerBtn').addEventListener('click', () => {
   closeEmbeddedYoutube();

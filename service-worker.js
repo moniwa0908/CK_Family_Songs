@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ck-family-songs-v7-7-5-lyrics-timing';
+const CACHE_NAME = 'ck-family-songs-v7-7-6-detail-timing';
 const APP_FILES = [
   './',
   './index.html',
   './news.json',
-  './style.css?v=775',
-  './app.js?v=775',
+  './style.css?v=776',
+  './app.js?v=776',
   './song-seed.js',
   './song-cleanup.js',
   './live-seed.js',
