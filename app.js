@@ -620,15 +620,16 @@ function refreshTimingEditor(){
  }
  const ready=randomPlaybackDuration>0;
  $('lyricsTimingClock').textContent=ready?`${timingClock(randomPlaybackSeconds)} / ${timingClock(randomPlaybackDuration)}`:'再生時間を取得中';
- for(const id of ['markLyricsStart','markLyricsEnd','saveLyricsTiming'])$(id).disabled=!ready||randomTimingBusy;
+ for(const id of ['markLyricsStart','markLyricsEnd'])$(id).disabled=!ready||randomTimingBusy;
+ $('saveLyricsTiming').disabled=randomTimingBusy;
  $('resetLyricsTiming').disabled=randomTimingBusy;
 }
 $('lyricsTimingToggle').addEventListener('click',()=>{refreshTimingEditor();if(role==='admin'&&timingSong())$('lyricsTimingEditor').classList.toggle('hidden');});
 for(const [button,input] of [['markLyricsStart','lyricsStartSeconds'],['markLyricsEnd','lyricsEndSeconds']])$(button).addEventListener('click',()=>{if(role==='admin'&&timingSong()&&randomPlaybackDuration>0)$(input).value=Math.round(randomPlaybackSeconds*10)/10;});
 async function saveTiming(clear=false){
  const song=timingSong();if(role!=='admin'||!song||randomTimingBusy)return;
- const start=Number($('lyricsStartSeconds').value),end=Number($('lyricsEndSeconds').value||randomPlaybackDuration);
- if(!clear&&(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>randomPlaybackDuration+0.1||randomPlaybackDuration<=0)){$('lyricsTimingStatus').textContent='開始・終了時間を確認してください。';return;}
+ const start=$('lyricsStartSeconds').valueAsNumber,end=$('lyricsEndSeconds').valueAsNumber;
+ if(!clear&&(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||(randomPlaybackDuration>0&&end>randomPlaybackDuration+0.1))){$('lyricsTimingStatus').textContent='開始・終了時間を確認してください。';return;}
  const value=clear?null:{videoId:randomLastVideoId,start,end};randomTimingBusy=true;refreshTimingEditor();
  try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;renderSongs();renderFavorites();if(timingSong()?.id===song.id){randomTimingSongId='';refreshTimingEditor();$('lyricsTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';updateRandomLyricsScroll();}}
  catch(e){console.error(e);$('lyricsTimingStatus').textContent='保存に失敗しました。';}finally{randomTimingBusy=false;refreshTimingEditor();}
@@ -943,7 +944,8 @@ function stopDetailTiming(){clearInterval(detailTimer);detailTimer=null;detailTi
 function refreshDetailTiming(){
  const ready=detailVideoConfirmed&&Number.isFinite(detailTime)&&detailDuration>0;
  $('detailTimingClock').textContent=ready?`${timingClock(detailTime)} / ${timingClock(detailDuration)}`:'動画を再生してください（再生時間を取得中）';
- for(const id of ['detailMarkStart','detailMarkEnd','detailSave'])$(id).disabled=!ready||detailBusy||role!=='admin';
+ for(const id of ['detailMarkStart','detailMarkEnd'])$(id).disabled=!ready||detailBusy||role!=='admin';
+ $('detailSave').disabled=detailBusy||role!=='admin'||!getYoutubeVideoId(currentSong?.link);
  $('detailReset').disabled=detailBusy||role!=='admin';
 }
 function updateDetailLyricsScroll(){
@@ -992,12 +994,12 @@ window.addEventListener('message',event=>{
  refreshDetailTiming();
  updateDetailLyricsScroll();
 });
-$('detailTimingToggle').addEventListener('click',()=>{if(role==='admin')$('detailTimingEditor').classList.toggle('hidden');});
+$('detailTimingToggle').addEventListener('click',()=>{if(role==='admin'){refreshDetailTiming();$('detailTimingEditor').classList.toggle('hidden');}});
 for(const [btn,input] of [['detailMarkStart','detailStart'],['detailMarkEnd','detailEnd']])$(btn).addEventListener('click',()=>{if(role==='admin'&&detailVideoConfirmed&&Number.isFinite(detailTime))$(input).value=Math.round(detailTime*10)/10;});
 async function saveDetailTiming(clear=false){
  const song=currentSong,videoId=getYoutubeVideoId(song?.link);if(role!=='admin'||!song||!videoId||detailBusy)return;
  const start=$('detailStart').valueAsNumber,end=$('detailEnd').valueAsNumber;
- if(!clear&&(!detailVideoConfirmed||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>detailDuration+0.1)){$('detailTimingStatus').textContent='開始・終了時間を確認してください。';return;}
+ if(!clear&&(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||(detailVideoConfirmed&&detailDuration>0&&end>detailDuration+0.1))){$('detailTimingStatus').textContent='開始・終了時間を確認してください。';return;}
  const value=clear?null:{videoId,start,end};detailBusy=true;refreshDetailTiming();
  try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;const stored=songs.find(x=>x.id===song.id);if(stored)stored.lyricsTiming=value;renderSongs();renderFavorites();
  if(currentSong?.id===song.id&&$('songViewDialog').open){if(clear){$('detailStart').value='';$('detailEnd').value='';}$('detailTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';}}
