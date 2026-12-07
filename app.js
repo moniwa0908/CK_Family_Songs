@@ -490,6 +490,7 @@ function openSong(id) {
   currentSong = songs.find(song => song.id === id);
   if (!currentSong) return;
   $('viewSongTitle').textContent = currentSong.title;
+  $('playbackSongTitle').textContent = currentSong.title;
   $('viewSongMeta').textContent = [currentSong.album, currentSong.releaseDate ? formatDate(currentSong.releaseDate) : '']
     .filter(Boolean).join(' ・ ');
   $('viewSongLyrics').textContent = currentSong.lyrics || '歌詞はまだ登録されていません。';
@@ -919,8 +920,15 @@ $('youtubeBtn').addEventListener('click', () => {
   $('youtubeBtn').textContent = '▶ 動画を再読み込み';
   const dialog=$('songViewDialog');
   dialog.classList.add('video-focus');
-  dialog.querySelector('.detail-card').scrollTop=0;
+  const card=dialog.querySelector('.detail-card');
+  const wrap=$('youtubePlayerWrap');
   $('viewSongLyrics').scrollTop=0;
+  // Measure the playback area after layout, then move only the outer detail scroller.
+  requestAnimationFrame(()=>{
+    if(!dialog.classList.contains('video-focus'))return;
+    const top=wrap.getBoundingClientRect().top-card.getBoundingClientRect().top+card.scrollTop;
+    card.scrollTop=Math.max(0,top-12);
+  });
 });
 
 

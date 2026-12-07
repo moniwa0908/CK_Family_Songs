@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ck-family-songs-v7-7-9-video-focus';
+const CACHE_NAME = 'ck-family-songs-v7-7-10-scrollable-video';
 const APP_FILES = [
   './',
   './index.html',
   './news.json',
-  './style.css?v=779',
-  './app.js?v=779',
+  './style.css?v=7710',
+  './app.js?v=7710',
   './song-seed.js',
   './song-cleanup.js',
   './live-seed.js',
