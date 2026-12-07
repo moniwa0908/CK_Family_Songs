@@ -494,7 +494,8 @@ function openSong(id) {
     .filter(Boolean).join(' ・ ');
   $('viewSongLyrics').textContent = currentSong.lyrics || '歌詞はまだ登録されていません。';
   $('viewSongLyrics').style.fontSize = `${lyricsFontSize}px`;
-  $('viewSongMemo').textContent = currentSong.memo || '';
+  $('viewSongMemo').textContent = (currentSong.memo || '').split(/\r?\n/).filter(line => line.trim() !== '初期曲名リストから登録').join('\n').trim();
+  $('viewSongMemo').classList.toggle('hidden', !$('viewSongMemo').textContent);
   $('youtubeBtn').classList.toggle('hidden', !currentSong.link);
   $('youtubeBtn').textContent = '▶ 動画をここで再生';
   closeEmbeddedYoutube();
@@ -897,6 +898,8 @@ function closeEmbeddedYoutube() {
   const wrap = $('youtubePlayerWrap');
   const frame = $('youtubePlayer');
   stopDetailTiming();
+  $('songViewDialog').classList.remove('video-focus');
+  $('songViewDialog').querySelector('.detail-card').scrollTop=0;
   if (frame) frame.removeAttribute('src');
  if($('viewSongLyrics'))$('viewSongLyrics').scrollTop=0;
   if (wrap) wrap.classList.add('hidden');
@@ -914,7 +917,10 @@ $('youtubeBtn').addEventListener('click', () => {
   $('youtubePlayerWrap').classList.remove('hidden');
   startDetailTiming();
   $('youtubeBtn').textContent = '▶ 動画を再読み込み';
-  $('youtubePlayerWrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const dialog=$('songViewDialog');
+  dialog.classList.add('video-focus');
+  dialog.querySelector('.detail-card').scrollTop=0;
+  $('viewSongLyrics').scrollTop=0;
 });
 
 
@@ -1312,7 +1318,7 @@ async function importInitialSongs() {
         album: song.album || '',
         releaseDate: song.releaseDate || '',
         lyrics: '',
-        memo: '初期曲名リストから登録',
+        memo: '',
         link: '',
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()

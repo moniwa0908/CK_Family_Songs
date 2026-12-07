@@ -702,3 +702,16 @@ body #app #mainView {
 
 /* 7.7.8 detail lyrics scrolling */
 #detailAutoLyricsLabel{display:flex;justify-content:flex-start;margin:10px 0;gap:6px} #detailAutoLyricsLabel.hidden{display:none!important} #detailAutoLyrics{width:18px;height:18px} #viewSongLyrics.detail-auto-scroll{max-height:36vh;min-height:120px;overflow-y:auto;overscroll-behavior:contain;scroll-behavior:auto;}
+
+/* 7.7.9: individual playback focus layout */
+#songViewDialog.video-focus{height:90vh;height:90dvh;max-height:92dvh;overflow:hidden}
+#songViewDialog.video-focus .detail-card{height:100%;max-height:none;display:flex;flex-direction:column;gap:8px;padding:12px;overflow:hidden}
+#songViewDialog.video-focus .dialog-head,#songViewDialog.video-focus .detail-actions,#songViewDialog.video-focus #viewSongMemo,#songViewDialog.video-focus .video-help{display:none}
+#songViewDialog.video-focus #youtubePlayerWrap:not(.hidden){position:static;flex:0 0 auto;margin:0;padding:6px;box-shadow:none}
+#songViewDialog.video-focus .youtube-frame-box,#songViewDialog.video-focus .youtube-frame-box iframe{max-height:30vh;max-height:30dvh}
+#songViewDialog.video-focus .youtube-player-actions{margin:6px 0 0;gap:6px}
+#songViewDialog.video-focus .youtube-player-actions>*{min-height:32px;padding:7px 10px;font-size:13px}
+#songViewDialog.video-focus #detailAutoLyricsLabel{flex:0 0 auto;margin:0;padding:3px 0}
+#songViewDialog.video-focus #detailTimingToggle{flex:0 0 auto;align-self:flex-start;padding:5px 9px;font-size:12px}
+#songViewDialog.video-focus #detailTimingEditor:not(.hidden){flex:0 1 auto;max-height:32%;overflow:auto;margin:0}
+#songViewDialog.video-focus #viewSongLyrics{flex:1 1 0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:12px;scroll-behavior:auto}
