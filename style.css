@@ -718,3 +718,5 @@ body #app #mainView {
 #songViewDialog.video-focus #detailTimingEditor:not(.hidden){margin:0}
 #songViewDialog.video-focus #viewSongLyrics{flex:0 0 auto;height:max(160px,calc(90vh - min(30vh, (100vw - 60px)*0.5625) - 132px));height:max(160px,calc(90dvh - min(30dvh, (100vw - 60px)*0.5625) - 132px));min-height:0;max-height:none;overflow-y:auto;overscroll-behavior-y:auto;margin:0;padding:12px;scroll-behavior:auto}
 /* Outer scroll remains available via the title, controls and lyrics boundary. */
+
+.lyrics-timing-saved{display:inline;color:#24734c;font-size:.9em;font-weight:800;white-space:nowrap;}

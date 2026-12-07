@@ -322,13 +322,19 @@ async function reloadAll() {
   }
 }
 
+function hasSavedLyricsTiming(song) {
+  const t = song?.lyricsTiming;
+  const id = getYoutubeVideoId(song?.link);
+  return Boolean(id && t && t.videoId === id && Number.isFinite(t.start) && Number.isFinite(t.end) && t.start >= 0 && t.end > t.start);
+}
+
 function songCard(song) {
   const metadata = [song.album || 'アルバム未設定', song.releaseDate ? formatDate(song.releaseDate) : '']
     .filter(Boolean).join(' ・ ');
   return `<article class="item-card">
     <div class="item-top">
       <button class="card-open" data-song="${song.id}">
-        <h3>${esc(song.title)}</h3>
+        <h3>${esc(song.title)}${hasSavedLyricsTiming(song) ? ' <span class="lyrics-timing-saved" role="img" aria-label="歌詞タイミング設定済み" title="歌詞タイミング設定済み">✓</span>' : ''}</h3>
         <div class="item-meta">${esc(metadata)}</div>
       </button>
       <button class="heart" data-fav="${song.id}" aria-label="お気に入り">${favorites.has(song.id) ? '♥' : '♡'}</button>
@@ -624,7 +630,7 @@ async function saveTiming(clear=false){
  const start=Number($('lyricsStartSeconds').value),end=Number($('lyricsEndSeconds').value||randomPlaybackDuration);
  if(!clear&&(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>randomPlaybackDuration+0.1||randomPlaybackDuration<=0)){$('lyricsTimingStatus').textContent='開始・終了時間を確認してください。';return;}
  const value=clear?null:{videoId:randomLastVideoId,start,end};randomTimingBusy=true;refreshTimingEditor();
- try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;if(timingSong()?.id===song.id){randomTimingSongId='';refreshTimingEditor();$('lyricsTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';updateRandomLyricsScroll();}}
+ try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;renderSongs();renderFavorites();if(timingSong()?.id===song.id){randomTimingSongId='';refreshTimingEditor();$('lyricsTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';updateRandomLyricsScroll();}}
  catch(e){console.error(e);$('lyricsTimingStatus').textContent='保存に失敗しました。';}finally{randomTimingBusy=false;refreshTimingEditor();}
 }
 $('saveLyricsTiming').addEventListener('click',()=>saveTiming());$('resetLyricsTiming').addEventListener('click',()=>saveTiming(true));
@@ -993,7 +999,7 @@ async function saveDetailTiming(clear=false){
  const start=$('detailStart').valueAsNumber,end=$('detailEnd').valueAsNumber;
  if(!clear&&(!detailVideoConfirmed||!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||end>detailDuration+0.1)){$('detailTimingStatus').textContent='開始・終了時間を確認してください。';return;}
  const value=clear?null:{videoId,start,end};detailBusy=true;refreshDetailTiming();
- try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;const stored=songs.find(x=>x.id===song.id);if(stored)stored.lyricsTiming=value;
+ try{await updateDoc(doc(db,'songs',song.id),{lyricsTiming:value});song.lyricsTiming=value;const stored=songs.find(x=>x.id===song.id);if(stored)stored.lyricsTiming=value;renderSongs();renderFavorites();
  if(currentSong?.id===song.id&&$('songViewDialog').open){if(clear){$('detailStart').value='';$('detailEnd').value='';}$('detailTimingStatus').textContent=clear?'設定を解除しました':'家族共有設定を保存しました';}}
  catch(e){console.error(e);$('detailTimingStatus').textContent='保存に失敗しました。';}finally{detailBusy=false;refreshDetailTiming();}
 }
