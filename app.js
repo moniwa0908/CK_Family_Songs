@@ -792,8 +792,7 @@ window.addEventListener('message',event=>{
 
   const origin=String(event.origin||'');
   if(
-    origin!=='https://www.youtube.com' &&
-    origin!=='https://www.youtube-nocookie.com'
+    origin!=='https://www.youtube.com'
   ) return;
 
   let data=event.data;
@@ -921,7 +920,7 @@ $('youtubeBtn').addEventListener('click', () => {
     window.open(currentSong.link, '_blank', 'noopener');
     return;
   }
-  $('youtubePlayer').src = `https://www.youtube-nocookie.com/embed/${videoId}?playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  $('youtubePlayer').src = `https://www.youtube.com/embed/${videoId}?playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
   $('youtubePlayerWrap').classList.remove('hidden');
   startDetailTiming();
   $('youtubeBtn').textContent = '▶ 動画を再読み込み';
@@ -976,13 +975,13 @@ function initDetailTiming(){
 function startDetailTiming(){
  stopDetailTiming();refreshDetailTiming();
  const poll=()=>{const frame=$('youtubePlayer');if(!$('songViewDialog').open||!frame?.contentWindow)return;
- const origin='https://www.youtube-nocookie.com';
+ const origin='https://www.youtube.com';
  frame.contentWindow.postMessage(JSON.stringify({event:'listening',id:'ck-detail-player'}),origin);
  for(const func of ['getVideoData','getCurrentTime','getDuration','getPlayerState'])frame.contentWindow.postMessage(JSON.stringify({event:'command',func,args:[]}),origin);
  };detailTimer=setInterval(poll,250);poll();
 }
 window.addEventListener('message',event=>{
- if(!$('songViewDialog').open||!detailTimer||event.source!==$('youtubePlayer').contentWindow||event.origin!=='https://www.youtube-nocookie.com')return;
+ if(!$('songViewDialog').open||!detailTimer||event.source!==$('youtubePlayer').contentWindow||event.origin!=='https://www.youtube.com')return;
  let data=event.data;try{if(typeof data==='string')data=JSON.parse(data);}catch{return;}
  if(data?.event!=='infoDelivery'||!data.info)return;
  const info=data.info;
