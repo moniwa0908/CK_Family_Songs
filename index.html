@@ -9,7 +9,7 @@
   <title>CK Family Songs</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="./style.css?v=7714" />
+  <link rel="stylesheet" href="./style.css?v=7715" />
 
   <style id="criticalFallbackStyle">
     html,body{margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f4f7fb;color:#111827}
@@ -93,6 +93,7 @@
             <button id="homeLivesLink" class="stat-card stat-link" type="button"><strong id="liveCount">0</strong><span>ライブ</span></button>
             <button id="homeFavoritesLink" class="stat-card stat-link" type="button"><strong id="favoriteCount">0</strong><span>お気に入り</span></button>
           </div>
+          <button id="premiumHelpBtn" class="ghost premium-help-btn" type="button">⚙ YouTube広告対策設定</button>
         </section>
 
         <section id="songsTab" class="tab-page">
@@ -248,6 +249,23 @@
 
   <dialog id="liveViewDialog"><article class="detail-card"><div class="dialog-head"><div><h2 id="viewLiveTitle"></h2><p id="viewLiveMeta" class="muted"></p></div><button type="button" class="icon-btn close-dialog">×</button></div><div class="live-detail-actions"><a id="viewLiveMapBtn" class="map-link-button" href="#" target="_blank" rel="noopener">📍 Googleマップで見る</a><button id="editLiveBtn" class="ghost admin-only">編集</button></div><h3>セットリスト</h3><div id="viewLiveSetlist" class="setlist"></div><p id="viewLiveMemo"></p></article></dialog>
 
+  <dialog id="premiumHelpDialog">
+    <article class="detail-card premium-help">
+      <div class="dialog-head"><h2>YouTube広告対策設定</h2><button type="button" class="icon-btn" id="premiumHelpClose" aria-label="閉じる">×</button></div>
+      <p>Premiumで広告なし再生を試すには、Safariでログインしてから本アプリを開いてください。</p>
+      <p><strong>設定 → アプリ → Safari → サイト越えトラッキングを防ぐ</strong></p>
+      <p>再生時はOFF、使用後は必要に応じてONに戻してください。設定はSafari全体に適用されます。</p>
+      <a class="link-btn" href="App-prefs:com.apple.mobilesafari">⚙ Safari設定を開く（試験機能）</a>
+      <p class="muted">開かない場合はiPhoneの設定アプリから手動で操作してください。ON/OFFの自動切替や状態確認はできません。</p>
+      <a class="link-btn" href="https://www.youtube.com/" target="_blank" rel="noopener">YouTubeログイン確認</a>
+      <p class="muted">ホーム画面版で広告が出る場合は、ショートカットアプリで「URLを開く」に本アプリのURLを指定し、ホーム画面に追加してください。</p>
+      <p class="premium-url">https://moniwa0908.github.io/CK_Family_Songs/</p>
+    </article>
+  </dialog>
+  <script>
+    document.getElementById('premiumHelpBtn').addEventListener('click', () => document.getElementById('premiumHelpDialog').showModal());
+    document.getElementById('premiumHelpClose').addEventListener('click', () => document.getElementById('premiumHelpDialog').close());
+  </script>
   <script>
     document.getElementById('homeFavoritesLink')?.addEventListener('click', () => {
       document.querySelector('.bottom-nav button[data-tab="favoritesTab"]')?.click();
@@ -302,6 +320,6 @@
     }
     loadOfficialNews();
   </script>
-  <script type="module" src="./app.js?v=7714"></script>
-  <footer class="app-version">Ver.7.7.14</footer></body>
+  <script type="module" src="./app.js?v=7715"></script>
+  <footer class="app-version">Ver.7.7.15</footer></body>
 </html>

@@ -720,3 +720,5 @@ body #app #mainView {
 /* Outer scroll remains available via the title, controls and lyrics boundary. */
 
 .lyrics-timing-saved{display:inline;color:#24734c;font-size:.9em;font-weight:800;white-space:nowrap;}
+
+.premium-help-btn{width:100%;margin-top:12px;font-size:13px}.premium-help p{font-size:14px;line-height:1.6}.premium-help .link-btn{display:block;text-align:center;margin:10px 0}.premium-url{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}

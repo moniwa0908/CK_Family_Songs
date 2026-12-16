@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ck-family-songs-v7-7-14-youtube';
+const CACHE_NAME = 'ck-family-songs-v7-7-15-premium-help';
 const APP_FILES = [
   './',
   './index.html',
   './news.json',
-  './style.css?v=7714',
-  './app.js?v=7714',
+  './style.css?v=7715',
+  './app.js?v=7715',
   './song-seed.js',
   './song-cleanup.js',
   './live-seed.js',
