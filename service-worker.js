@@ -1,10 +1,10 @@
-const CACHE_NAME = 'ck-family-songs-v7-7-16-shortcut';
+const CACHE_NAME = 'ck-family-songs-v7-7-17-auto-timing';
 const APP_FILES = [
   './',
   './index.html',
   './news.json',
-  './style.css?v=7716',
-  './app.js?v=7716',
+  './style.css?v=7717',
+  './app.js?v=7717',
   './song-seed.js',
   './song-cleanup.js',
   './live-seed.js',
