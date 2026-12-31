@@ -1,7 +1,12 @@
 {
   "source": "https://c-and-k.info/contents/news",
-  "updatedAt": "2026-12-31T06:18:50.680Z",
+  "updatedAt": "2026-12-31T19:49:15.345Z",
   "items": [
+    {
+      "date": "2027.01.01",
+      "title": "2027年お年玉プレゼントキャンペーン実施中！！",
+      "url": "https://c-and-k.info/contents/1142815"
+    },
     {
       "date": "2026.12.30",
       "title": "C&Kメディア出演情報更新!",
@@ -11,11 +16,6 @@
       "date": "2026.12.29",
       "title": "【Stationhead】リスニングパーティー",
       "url": "https://c-and-k.info/contents/1143911"
-    },
-    {
-      "date": "2026.12.24",
-      "title": "2027.4.11「GO OUT JAMBOREE」にC&K出演決定！",
-      "url": "https://c-and-k.info/contents/1140677"
     }
   ]
 }
